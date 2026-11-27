@@ -11,30 +11,30 @@
       margin: 20px;
     }
     .box {
-      max-width: 760px;
+      max-width: 750px;
       background: #ffffff;
       border: 1px solid #888888;
       padding: 15px;
     }
-    h1 { font-size: 18px; margin-top: 0; border-bottom: 1px solid #cccccc; padding-bottom: 5px; }
+    h1 { font-size: 18px; margin-top: 0; }
     h2 { font-size: 15px; margin-top: 18px; margin-bottom: 6px; }
     .row { margin-bottom: 8px; }
     label { display: inline-block; width: 220px; }
     input { width: 120px; padding: 3px; border: 1px solid #777777; }
-    button { padding: 4px 10px; cursor: pointer; margin-right: 4px; }
+    button { padding: 4px 10px; cursor: pointer; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { border: 1px solid #888888; padding: 5px; text-align: left; }
     th { background: #dddddd; }
     canvas { border: 1px solid #888888; background: #ffffff; display: block; margin-top: 6px; }
-    .stats { background: #f5f5f5; border: 1px solid #bbbbbb; padding: 8px; font-family: monospace; margin-top: 8px; line-height: 1.5; }
-    #jsCheck { padding: 5px 8px; margin-bottom: 12px; background: #ffcccc; border: 1px solid #cc0000; font-weight: bold; }
+    .stats { background: #f5f5f5; border: 1px solid #bbbbbb; padding: 8px; font-family: monospace; }
+    #jsCheck { padding: 4px 8px; margin-bottom: 10px; background: #ffcccc; border: 1px solid #cc0000; font-weight: bold; }
   </style>
 </head>
 <body>
 
 <div class="box">
-  <div id="jsCheck">STATUS: JavaScript is BLOCKED. In Safari, enable Develop &gt; Disable Local File Restrictions and refresh.</div>
-  <h1>Sleep, Screen Time &amp; Focus Tracker</h1>
+  <div id="jsCheck">STATUS: JavaScript is BLOCKED by your viewer. Open this file in Chrome, Edge, or Safari!</div>
+  <h1>Sleep, Screen Time & Focus Tracker</h1>
 
   <div class="row"><label>Date:</label><input type="date" id="d"></div>
   <div class="row"><label>Hours Slept:</label><input type="number" id="sl" step="0.1" placeholder="7.5"></div>
@@ -42,30 +42,25 @@
   <div class="row"><label>Screen Time Before Bed (mins):</label><input type="number" id="sb" step="1" placeholder="30"></div>
   <div class="row"><label>Daily Focus (1-10):</label><input type="number" id="fc" step="1" min="1" max="10" placeholder="8"></div>
 
-  <div style="margin-top: 10px;">
-    <button id="btnSave">Save Entry</button>
-    <button id="btnSample">Load Sample Data</button>
-    <button id="btnExport">Export CSV</button>
-    <button id="btnImport">Import CSV</button>
-    <button id="btnClear">Clear Data</button>
-    <input type="file" id="fileInput" accept=".csv" style="display:none;">
-    <span id="msg" style="margin-left:8px; font-weight:bold;"></span>
-  </div>
+  <button id="btnSave">Save Entry</button>
+  <button id="btnSample">Load Sample Data</button>
+  <button id="btnClear">Clear Data</button>
+  <span id="msg" style="margin-left:10px; font-weight:bold;"></span>
 
-  <div style="margin-top: 16px; padding: 8px; background: #f5f5f5; border: 1px solid #bbbbbb;">
-    <b>Compare Against Focus:</b>
+  <div style="margin-top: 14px;">
+    Metric:
     <select id="metric">
-      <option value="sb">Screen Time Before Bed (mins)</option>
-      <option value="st">Total Screen Time (hrs)</option>
-      <option value="sl">Hours Slept (hrs)</option>
+      <option value="sb">Screen Time Before Bed (mins) vs Focus</option>
+      <option value="st">Total Screen Time (hrs) vs Focus</option>
+      <option value="sl">Hours Slept vs Focus</option>
     </select>
   </div>
 
-  <h2>1. Daily Trend Chart (Bar &amp; Line)</h2>
-  <canvas id="cv" width="720" height="230"></canvas>
+  <h2>1. Daily Trend Chart (Bar & Line)</h2>
+  <canvas id="cv" width="710" height="230"></canvas>
 
-  <h2>2. Correlation Scatter Plot (with Linear Regression Line)</h2>
-  <canvas id="cvScatter" width="720" height="240"></canvas>
+  <h2>2. Correlation Scatter Plot (with Line of Best Fit)</h2>
+  <canvas id="cvScatter" width="710" height="230"></canvas>
 
   <h2>Statistics Summary</h2>
   <div class="stats" id="stats">No data yet.</div>
@@ -157,57 +152,6 @@
     sync();
   };
 
-  document.getElementById('btnExport').onclick = function() {
-    if (data.length === 0) {
-      document.getElementById('msg').style.color = 'red';
-      document.getElementById('msg').textContent = 'Nothing to export.';
-      return;
-    }
-    var csv = 'Date,Hours_Slept,Total_Screen_Hours,Before_Bed_Minutes,Focus_Score\n';
-    for (var i = 0; i < data.length; i++) {
-      var r = data[i];
-      csv += r.d + ',' + r.sl + ',' + r.st + ',' + r.sb + ',' + r.fc + '\n';
-    }
-    var blob = new Blob([csv], { type: 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'habit_tracker_data.csv';
-    a.click();
-  };
-
-  document.getElementById('btnImport').onclick = function() {
-    document.getElementById('fileInput').click();
-  };
-
-  document.getElementById('fileInput').onchange = function(e) {
-    var file = e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(evt) {
-      var lines = evt.target.result.trim().split('\n');
-      var imported = [];
-      for (var i = 1; i < lines.length; i++) {
-        var cols = lines[i].split(',');
-        if (cols.length >= 5) {
-          imported.push({
-            d: cols[0].trim(),
-            sl: parseFloat(cols[1]),
-            st: parseFloat(cols[2]),
-            sb: parseFloat(cols[3]),
-            fc: parseInt(cols[4], 10)
-          });
-        }
-      }
-      if (imported.length > 0) {
-        data = imported;
-        document.getElementById('msg').style.color = 'green';
-        document.getElementById('msg').textContent = 'Imported ' + imported.length + ' days!';
-        sync();
-      }
-    };
-    reader.readAsText(file);
-  };
-
   document.getElementById('metric').onchange = drawAll;
 
   function removeRow(dateStr) {
@@ -215,7 +159,7 @@
     sync();
   }
 
-  function linReg(xs, ys) {
+  function calcReg(xs, ys) {
     var n = xs.length;
     if (n < 2) return null;
     var mx = 0, my = 0;
@@ -256,68 +200,78 @@
       for (var k = 0; k < n; k++) {
         sSl += data[k].sl; sSt += data[k].st; sSb += data[k].sb; sFc += data[k].fc;
       }
-      var rSb = linReg(data.map(function(x){return x.sb;}), data.map(function(x){return x.fc;})).r.toFixed(3);
-      var rSt = linReg(data.map(function(x){return x.st;}), data.map(function(x){return x.fc;})).r.toFixed(3);
-      var rSl = linReg(data.map(function(x){return x.sl;}), data.map(function(x){return x.fc;})).r.toFixed(3);
+      var rSb = calcReg(data.map(function(x){return x.sb;}), data.map(function(x){return x.fc;})).r.toFixed(3);
+      var rSt = calcReg(data.map(function(x){return x.st;}), data.map(function(x){return x.fc;})).r.toFixed(3);
+      var rSl = calcReg(data.map(function(x){return x.sl;}), data.map(function(x){return x.fc;})).r.toFixed(3);
 
       stats.innerHTML =
         'Days: ' + n + ' | Avg Sleep: ' + (sSl/n).toFixed(1) + 'h | Avg Screen: ' + (sSt/n).toFixed(1) + 'h | Avg Before Bed: ' + (sSb/n).toFixed(0) + 'm | Avg Focus: ' + (sFc/n).toFixed(1) + '/10<br>' +
-'Correlation with Focus (r): Before-Bed Screen = ' + rSb + ' | Total Screen = ' + rSt + ' | Sleep = ' + rSl + '';
-}
-drawBarLine();
-drawScatter();
-}
-function drawBarLine() {
-var cv = document.getElementById('cv');
-var ctx = cv.getContext('2d');
-var m = document.getElementById('metric').value;
-ctx.clearRect(0, 0, cv.width, cv.height);
-if (data.length === 0) {
-ctx.fillStyle = '#555555';
-ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 115);
-return;
-}
-var vis = data.slice(-14);
-var pL = 45, pR = 45, pT = 25, pB = 30;
-var w = cv.width - pL - pR, h = cv.height - pT - pB;
-var maxV = 10;
-for (var idx = 0; idx < vis.length; idx++) {
-if (vis[idx][m] > maxV) maxV = vis[idx][m];
-}
-ctx.strokeStyle = '#dddddd';
-for (var g = 0; g <= 5; g++) {
-var gy = pT + (h / 5) * g;
-ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + w, gy); ctx.stroke();
-ctx.fillStyle = '#0044aa';
-ctx.fillText(((maxV / 5) * (5 - g)).toFixed(1), 5, gy + 4);
-ctx.fillStyle = '#cc0000';
-ctx.fillText((10 - g * 2) + '/10', pL + w + 6, gy + 4);
-}
-ctx.strokeStyle = '#333333';
-ctx.strokeRect(pL, pT, w, h);
-var slot = w / vis.length;
-var bw = Math.min(30, slot * 0.6);
-var pts = [];
-for (var j2 = 0; j2 < vis.length; j2++) {
-var item = vis[j2];
-var cx = pL + slot * j2 + slot / 2;
-var bh = (item[m] / maxV) * h;
-ctx.fillStyle = '#4a86e8';
-ctx.fillRect(cx - bw / 2, pT + h - bh, bw, bh);
-ctx.strokeStyle = '#1c4587';
-ctx.strokeRect(cx - bw / 2, pT + h - bh, bw, bh);
-ctx.fillStyle = '#000000';
-ctx.fillText(item.d.slice(5), cx - 14, pT + h + 15);
-pts.push({ x: cx, y: pT + h - (item.fc / 10) * h });
-}
-ctx.strokeStyle = '#cc0000';
-ctx.lineWidth = 2;
-ctx.beginPath();
-for (var p = 0; p < pts.length; p++) {
-if (p === 0) ctx.moveTo(pts[p].x, pts[p].y);
-else ctx.lineTo(pts[p].x, pts[p].y);
-}
-ctx.stroke();
+        'Correlation with Focus (r): Before-Bed Screen = <b>' + rSb + '</b> | Total Screen = <b>' + rSt + '</b> | Sleep = <b>' + rSl + '</b>';
+    }
+
+    drawBarLine();
+    drawScatter();
+  }
+
+  function drawBarLine() {
+    var cv = document.getElementById('cv');
+    var ctx = cv.getContext('2d');
+    var m = document.getElementById('metric').value;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    if (data.length === 0) {
+      ctx.fillStyle = '#555555';
+      ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 115);
+      return;
+    }
+
+    var vis = data.slice(-14);
+    var pL = 45, pR = 45, pT = 25, pB = 30;
+    var w = cv.width - pL - pR, h = cv.height - pT - pB;
+    var maxV = 10;
+    for (var idx = 0; idx < vis.length; idx++) {
+      if (vis[idx][m] > maxV) maxV = vis[idx][m];
+    }
+
+    ctx.strokeStyle = '#dddddd';
+    for (var g = 0; g <= 5; g++) {
+      var gy = pT + (h / 5) * g;
+      ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + w, gy); ctx.stroke();
+      ctx.fillStyle = '#0044aa';
+      ctx.fillText(((maxV / 5) * (5 - g)).toFixed(1), 5, gy + 4);
+      ctx.fillStyle = '#cc0000';
+      ctx.fillText((10 - g * 2) + '/10', pL + w + 6, gy + 4);
+    }
+
+    ctx.strokeStyle = '#333333';
+    ctx.strokeRect(pL, pT, w, h);
+
+    var slot = w / vis.length;
+    var bw = Math.min(30, slot * 0.6);
+    var pts = [];
+
+    for (var j2 = 0; j2 < vis.length; j2++) {
+      var item = vis[j2];
+      var cx = pL + slot * j2 + slot / 2;
+      var bh = (item[m] / maxV) * h;
+      ctx.fillStyle = '#4a86e8';
+      ctx.fillRect(cx - bw / 2, pT + h - bh, bw, bh);
+      ctx.strokeStyle = '#1c4587';
+      ctx.strokeRect(cx - bw / 2, pT + h - bh, bw, bh);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillText(item.d.slice(5), cx - 14, pT + h + 15);
+      pts.push({ x: cx, y: pT + h - (item.fc / 10) * h });
+    }
+
+    ctx.strokeStyle = '#cc0000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var p = 0; p < pts.length; p++) {
+      if (p === 0) ctx.moveTo(pts[p].x, pts[p].y);
+      else ctx.lineTo(pts[p].x, pts[p].y);
+    }
+    ctx.stroke();
 for (var d2 = 0; d2 < pts.length; d2++) {
 ctx.fillStyle = '#cc0000';
 ctx.beginPath(); ctx.arc(pts[d2].x, pts[d2].y, 3.5, 0, Math.PI * 2); ctx.fill();
@@ -337,16 +291,17 @@ sl: 'Hours Slept (hrs)'
 ctx.clearRect(0, 0, cv.width, cv.height);
 if (data.length === 0) {
 ctx.fillStyle = '#555555';
-ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 120);
+ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 115);
 return;
 }
-var pL = 55, pR = 25, pT = 25, pB = 40;
+var pL = 55, pR = 25, pT = 25, pB = 38;
 var w = cv.width - pL - pR, h = cv.height - pT - pB;
 var xs = data.map(function(item) { return item[m]; });
 var ys = data.map(function(item) { return item.fc; });
-var minX = 0;
-var maxX = Math.max.apply(null, xs);
-if (maxX === 0) maxX = 10;
+var maxX = 10;
+for (var i = 0; i < xs.length; i++) {
+if (xs[i] > maxX) maxX = xs[i];
+}
 maxX = maxX * 1.1;
 ctx.strokeStyle = '#dddddd';
 ctx.lineWidth = 1;
@@ -362,26 +317,26 @@ ctx.fillText(((maxX / 5) * g).toFixed(1), gx - 10, pT + h + 15);
 ctx.strokeStyle = '#333333';
 ctx.strokeRect(pL, pT, w, h);
 ctx.fillStyle = '#000000';
-ctx.fillText(labels[m] + ' ->', pL + w / 2 - 75, pT + h + 32);
+ctx.fillText(labels[m] + ' ->', pL + w / 2 - 75, pT + h + 30);
 ctx.save();
 ctx.translate(15, pT + h / 2 + 30);
 ctx.rotate(-Math.PI / 2);
 ctx.fillText('Focus (/10)', 0, 0);
 ctx.restore();
-var reg = linReg(xs, ys);
+var reg = calcReg(xs, ys);
 if (reg) {
-var yStart = reg.m * minX + reg.b;
-var yEnd = reg.m * maxX + reg.b;
-var clampedX1 = minX, clampedY1 = yStart;
-if (clampedY1 > 10) { clampedY1 = 10; clampedX1 = (10 - reg.b) / reg.m; }
-if (clampedY1 < 0)  { clampedY1 = 0;  clampedX1 = (0 - reg.b) / reg.m; }
-var clampedX2 = maxX, clampedY2 = yEnd;
-if (clampedY2 > 10) { clampedY2 = 10; clampedX2 = (10 - reg.b) / reg.m; }
-if (clampedY2 < 0)  { clampedY2 = 0;  clampedX2 = (0 - reg.b) / reg.m; }
-var px1 = pL + ((clampedX1 - minX) / (maxX - minX)) * w;
-var py1 = pT + h - (clampedY1 / 10) * h;
-var px2 = pL + ((clampedX2 - minX) / (maxX - minX)) * w;
-var py2 = pT + h - (clampedY2 / 10) * h;
+var x1 = 0, y1 = reg.b;
+var x2 = maxX, y2 = reg.m * maxX + reg.b;
+if (reg.m !== 0) {
+if (y1 > 10) { y1 = 10; x1 = (10 - reg.b) / reg.m; }
+if (y1 < 0)  { y1 = 0;  x1 = (0 - reg.b) / reg.m; }
+if (y2 > 10) { y2 = 10; x2 = (10 - reg.b) / reg.m; }
+if (y2 < 0)  { y2 = 0;  x2 = (0 - reg.b) / reg.m; }
+}
+var px1 = pL + (x1 / maxX) * w;
+var py1 = pT + h - (y1 / 10) * h;
+var px2 = pL + (x2 / maxX) * w;
+var py2 = pT + h - (y2 / 10) * h;
 ctx.strokeStyle = '#cc0000';
 ctx.lineWidth = 2;
 ctx.beginPath();
@@ -393,9 +348,9 @@ var sign = reg.b >= 0 ? '+' : '-';
 ctx.fillStyle = '#cc0000';
 ctx.fillText('Best Fit: y = ' + reg.m.toFixed(3) + 'x ' + sign + ' ' + Math.abs(reg.b).toFixed(2) + '  |  r = ' + reg.r.toFixed(3) + '  |  R² = ' + r2, pL, 15);
 }
-for (var i = 0; i < data.length; i++) {
-var px = pL + ((xs[i] - minX) / (maxX - minX)) * w;
-var py = pT + h - (ys[i] / 10) * h;
+for (var j = 0; j < data.length; j++) {
+var px = pL + (xs[j] / maxX) * w;
+var py = pT + h - (ys[j] / 10) * h;
 ctx.fillStyle = '#1c4587';
 ctx.beginPath();
 ctx.arc(px, py, 4.5, 0, Math.PI * 2);
