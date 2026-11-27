@@ -24,7 +24,7 @@
 
 <div class="box">
   <div id="jsCheck">STATUS: Waiting for JavaScript...</div>
-  <h1>Sleep, Screen Time & Focus Tracker</h1>
+  <h1>Sleep, Screen Time and Focus Tracker</h1>
 
   <div class="row"><label>Date:</label><input type="date" id="d"></div>
   <div class="row"><label>Hours Slept:</label><input type="number" id="sl" step="0.1" placeholder="7.5"></div>
@@ -46,7 +46,7 @@
     </select>
   </div>
 
-  <h2>1. Daily Trend Chart (Bar & Line)</h2>
+  <h2>1. Daily Trend Chart (Bar and Line)</h2>
   <canvas id="cv" width="710" height="230"></canvas>
 
   <h2>2. Correlation Scatter Plot (with Line of Best Fit)</h2>
@@ -265,9 +265,8 @@
 
     for (var d2 = 0; d2 < pts.length; d2++) {
       ctx.fillStyle = "#cc0000";
-      ctx.beginPath(); ctx.arc(pts[d2].x, pts[d2].y, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-
+ctx.beginPath(); ctx.arc(pts[d2].x, pts[d2].y, 3.5, 0, Math.PI * 2); ctx.fill();
+}
 ctx.fillStyle = "#000000";
 ctx.fillText("Blue Bars = Selected Metric | Red Line = Focus (/10)", pL, 15);
 }
@@ -338,7 +337,7 @@ ctx.stroke();
 var r2 = (reg.r * reg.r).toFixed(3);
 var sign = reg.b >= 0 ? "+" : "-";
 ctx.fillStyle = "#cc0000";
-ctx.fillText("Best Fit: y = " + reg.m.toFixed(3) + "x " + sign + " " + Math.abs(reg.b).toFixed(2) + "  |  r = " + reg.r.toFixed(3) + "  |  R² = " + r2, pL, 15);
+ctx.fillText("Best Fit: y = " + reg.m.toFixed(3) + "x " + sign + " " + Math.abs(reg.b).toFixed(2) + " | r = " + reg.r.toFixed(3) + " | R^2 = " + r2, pL, 15);
 }
 for (var j = 0; j < data.length; j++) {
 var px = pL + (xs[j] / maxX) * w;
