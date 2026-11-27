@@ -4,18 +4,8 @@
   <meta charset="UTF-8">
   <title>Habit Stats Tracker</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      font-size: 14px;
-      background: #eeeeee;
-      margin: 20px;
-    }
-    .box {
-      max-width: 750px;
-      background: #ffffff;
-      border: 1px solid #888888;
-      padding: 15px;
-    }
+    body { font-family: Arial, sans-serif; font-size: 14px; background: #eeeeee; margin: 20px; }
+    .box { max-width: 750px; background: #ffffff; border: 1px solid #888888; padding: 15px; }
     h1 { font-size: 18px; margin-top: 0; }
     h2 { font-size: 15px; margin-top: 18px; margin-bottom: 6px; }
     .row { margin-bottom: 8px; }
@@ -33,7 +23,7 @@
 <body>
 
 <div class="box">
-  <div id="jsCheck">STATUS: JavaScript is BLOCKED by your viewer. Open this file in Chrome, Edge, or Safari!</div>
+  <div id="jsCheck">STATUS: Waiting for JavaScript...</div>
   <h1>Sleep, Screen Time & Focus Tracker</h1>
 
   <div class="row"><label>Date:</label><input type="date" id="d"></div>
@@ -82,77 +72,77 @@
 </div>
 
 <script>
-  var chk = document.getElementById('jsCheck');
-  chk.textContent = 'STATUS: Ready (JavaScript Active)';
-  chk.style.background = '#ddffdd';
-  chk.style.borderColor = '#008800';
+  var chk = document.getElementById("jsCheck");
+  chk.textContent = "STATUS: Ready (JavaScript Active)";
+  chk.style.background = "#ddffdd";
+  chk.style.borderColor = "#008800";
 
   var data = [];
   try {
-    var saved = localStorage.getItem('habit_data_2026');
+    var saved = localStorage.getItem("habit_data_2026");
     if (saved) data = JSON.parse(saved);
   } catch (e) {}
 
   var today = new Date();
-  document.getElementById('d').value =
-    today.getFullYear() + '-' +
-    String(today.getMonth() + 1).padStart(2, '0') + '-' +
-    String(today.getDate()).padStart(2, '0');
+  document.getElementById("d").value =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
 
   function sync() {
     data.sort(function(a, b) { return a.d > b.d ? 1 : -1; });
-    try { localStorage.setItem('habit_data_2026', JSON.stringify(data)); } catch (e) {}
+    try { localStorage.setItem("habit_data_2026", JSON.stringify(data)); } catch (e) {}
     drawAll();
   }
 
-  document.getElementById('btnSave').onclick = function() {
-    var d = document.getElementById('d').value;
-    var sl = parseFloat(document.getElementById('sl').value);
-    var st = parseFloat(document.getElementById('st').value);
-    var sb = parseFloat(document.getElementById('sb').value);
-    var fc = parseInt(document.getElementById('fc').value, 10);
+  document.getElementById("btnSave").onclick = function() {
+    var d = document.getElementById("d").value;
+    var sl = parseFloat(document.getElementById("sl").value);
+    var st = parseFloat(document.getElementById("st").value);
+    var sb = parseFloat(document.getElementById("sb").value);
+    var fc = parseInt(document.getElementById("fc").value, 10);
 
     if (!d || isNaN(sl) || isNaN(st) || isNaN(sb) || isNaN(fc)) {
-      document.getElementById('msg').style.color = 'red';
-      document.getElementById('msg').textContent = 'Fill in all 5 boxes first!';
+      document.getElementById("msg").style.color = "red";
+      document.getElementById("msg").textContent = "Fill in all 5 boxes first!";
       return;
     }
 
     data = data.filter(function(x) { return x.d !== d; });
     data.push({ d: d, sl: sl, st: st, sb: sb, fc: fc });
 
-    document.getElementById('sl').value = '';
-    document.getElementById('st').value = '';
-    document.getElementById('sb').value = '';
-    document.getElementById('fc').value = '';
-    document.getElementById('msg').style.color = 'green';
-    document.getElementById('msg').textContent = 'Saved!';
+    document.getElementById("sl").value = "";
+    document.getElementById("st").value = "";
+    document.getElementById("sb").value = "";
+    document.getElementById("fc").value = "";
+    document.getElementById("msg").style.color = "green";
+    document.getElementById("msg").textContent = "Saved!";
     sync();
   };
 
-  document.getElementById('btnSample').onclick = function() {
+  document.getElementById("btnSample").onclick = function() {
     data = [
-      { d: '2026-11-20', sl: 6.0, st: 6.5, sb: 75, fc: 4 },
-      { d: '2026-11-21', sl: 6.5, st: 5.8, sb: 60, fc: 5 },
-      { d: '2026-11-22', sl: 7.5, st: 6.0, sb: 20, fc: 8 },
-      { d: '2026-11-23', sl: 8.0, st: 4.5, sb: 10, fc: 9 },
-      { d: '2026-11-24', sl: 5.5, st: 7.2, sb: 90, fc: 3 },
-      { d: '2026-11-25', sl: 7.0, st: 5.0, sb: 30, fc: 7 },
-      { d: '2026-11-26', sl: 7.8, st: 4.8, sb: 15, fc: 8 }
+      { d: "2026-11-20", sl: 6.0, st: 6.5, sb: 75, fc: 4 },
+      { d: "2026-11-21", sl: 6.5, st: 5.8, sb: 60, fc: 5 },
+      { d: "2026-11-22", sl: 7.5, st: 6.0, sb: 20, fc: 8 },
+      { d: "2026-11-23", sl: 8.0, st: 4.5, sb: 10, fc: 9 },
+      { d: "2026-11-24", sl: 5.5, st: 7.2, sb: 90, fc: 3 },
+      { d: "2026-11-25", sl: 7.0, st: 5.0, sb: 30, fc: 7 },
+      { d: "2026-11-26", sl: 7.8, st: 4.8, sb: 15, fc: 8 }
     ];
-    document.getElementById('msg').style.color = 'green';
-    document.getElementById('msg').textContent = 'Sample loaded!';
+    document.getElementById("msg").style.color = "green";
+    document.getElementById("msg").textContent = "Sample loaded!";
     sync();
   };
 
-  document.getElementById('btnClear').onclick = function() {
+  document.getElementById("btnClear").onclick = function() {
     data = [];
-    document.getElementById('msg').style.color = 'black';
-    document.getElementById('msg').textContent = 'Cleared.';
+    document.getElementById("msg").style.color = "black";
+    document.getElementById("msg").textContent = "Cleared.";
     sync();
   };
 
-  document.getElementById('metric').onchange = drawAll;
+  document.getElementById("metric").onchange = drawAll;
 
   function removeRow(dateStr) {
     data = data.filter(function(x) { return x.d !== dateStr; });
@@ -177,24 +167,24 @@
   }
 
   function drawAll() {
-    var tbody = document.getElementById('tbody');
-    tbody.innerHTML = '';
+    var tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
     for (var i = data.length - 1; i >= 0; i--) {
       var r = data[i];
-      var tr = document.createElement('tr');
+      var tr = document.createElement("tr");
       tr.innerHTML =
-        '<td>' + r.d + '</td>' +
-        '<td>' + r.sl + '</td>' +
-        '<td>' + r.st + '</td>' +
-        '<td>' + r.sb + '</td>' +
-        '<td>' + r.fc + '/10</td>' +
-        '<td><button onclick="removeRow(\'' + r.d + '\')">X</button></td>';
+        "<td>" + r.d + "</td>" +
+        "<td>" + r.sl + "</td>" +
+        "<td>" + r.st + "</td>" +
+        "<td>" + r.sb + "</td>" +
+        "<td>" + r.fc + "/10</td>" +
+        "<td><button onclick=\"removeRow('" + r.d + "')\">X</button></td>";
       tbody.appendChild(tr);
     }
 
-    var stats = document.getElementById('stats');
+    var stats = document.getElementById("stats");
     if (data.length < 2) {
-      stats.textContent = 'Entries: ' + data.length + '. Log at least 2 days to see averages and correlation (r).';
+      stats.textContent = "Entries: " + data.length + ". Log at least 2 days to see averages and correlation (r).";
     } else {
       var n = data.length, sSl = 0, sSt = 0, sSb = 0, sFc = 0;
       for (var k = 0; k < n; k++) {
@@ -205,8 +195,8 @@
       var rSl = calcReg(data.map(function(x){return x.sl;}), data.map(function(x){return x.fc;})).r.toFixed(3);
 
       stats.innerHTML =
-        'Days: ' + n + ' | Avg Sleep: ' + (sSl/n).toFixed(1) + 'h | Avg Screen: ' + (sSt/n).toFixed(1) + 'h | Avg Before Bed: ' + (sSb/n).toFixed(0) + 'm | Avg Focus: ' + (sFc/n).toFixed(1) + '/10<br>' +
-        'Correlation with Focus (r): Before-Bed Screen = <b>' + rSb + '</b> | Total Screen = <b>' + rSt + '</b> | Sleep = <b>' + rSl + '</b>';
+        "Days: " + n + " | Avg Sleep: " + (sSl/n).toFixed(1) + "h | Avg Screen: " + (sSt/n).toFixed(1) + "h | Avg Before Bed: " + (sSb/n).toFixed(0) + "m | Avg Focus: " + (sFc/n).toFixed(1) + "/10<br>" +
+        "Correlation with Focus (r): Before-Bed Screen = <b>" + rSb + "</b> | Total Screen = <b>" + rSt + "</b> | Sleep = <b>" + rSl + "</b>";
     }
 
     drawBarLine();
@@ -214,14 +204,14 @@
   }
 
   function drawBarLine() {
-    var cv = document.getElementById('cv');
-    var ctx = cv.getContext('2d');
-    var m = document.getElementById('metric').value;
+    var cv = document.getElementById("cv");
+    var ctx = cv.getContext("2d");
+    var m = document.getElementById("metric").value;
     ctx.clearRect(0, 0, cv.width, cv.height);
 
     if (data.length === 0) {
-      ctx.fillStyle = '#555555';
-      ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 115);
+      ctx.fillStyle = "#555555";
+      ctx.fillText("No entries yet. Click Load Sample Data or log a day above.", 20, 115);
       return;
     }
 
@@ -233,17 +223,17 @@
       if (vis[idx][m] > maxV) maxV = vis[idx][m];
     }
 
-    ctx.strokeStyle = '#dddddd';
+    ctx.strokeStyle = "#dddddd";
     for (var g = 0; g <= 5; g++) {
       var gy = pT + (h / 5) * g;
       ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + w, gy); ctx.stroke();
-      ctx.fillStyle = '#0044aa';
+      ctx.fillStyle = "#0044aa";
       ctx.fillText(((maxV / 5) * (5 - g)).toFixed(1), 5, gy + 4);
-      ctx.fillStyle = '#cc0000';
-      ctx.fillText((10 - g * 2) + '/10', pL + w + 6, gy + 4);
+      ctx.fillStyle = "#cc0000";
+      ctx.fillText((10 - g * 2) + "/10", pL + w + 6, gy + 4);
     }
 
-    ctx.strokeStyle = '#333333';
+    ctx.strokeStyle = "#333333";
     ctx.strokeRect(pL, pT, w, h);
 
     var slot = w / vis.length;
@@ -254,17 +244,17 @@
       var item = vis[j2];
       var cx = pL + slot * j2 + slot / 2;
       var bh = (item[m] / maxV) * h;
-      ctx.fillStyle = '#4a86e8';
+      ctx.fillStyle = "#4a86e8";
       ctx.fillRect(cx - bw / 2, pT + h - bh, bw, bh);
-      ctx.strokeStyle = '#1c4587';
+      ctx.strokeStyle = "#1c4587";
       ctx.strokeRect(cx - bw / 2, pT + h - bh, bw, bh);
 
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = "#000000";
       ctx.fillText(item.d.slice(5), cx - 14, pT + h + 15);
       pts.push({ x: cx, y: pT + h - (item.fc / 10) * h });
     }
 
-    ctx.strokeStyle = '#cc0000';
+    ctx.strokeStyle = "#cc0000";
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (var p = 0; p < pts.length; p++) {
@@ -272,26 +262,28 @@
       else ctx.lineTo(pts[p].x, pts[p].y);
     }
     ctx.stroke();
-for (var d2 = 0; d2 < pts.length; d2++) {
-ctx.fillStyle = '#cc0000';
-ctx.beginPath(); ctx.arc(pts[d2].x, pts[d2].y, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    for (var d2 = 0; d2 < pts.length; d2++) {
+      ctx.fillStyle = "#cc0000";
+
+    ctx.beginPath(); ctx.arc(pts[d2].x, pts[d2].y, 3.5, 0, Math.PI * 2); ctx.fill();
 }
-ctx.fillStyle = '#000000';
-ctx.fillText('Blue Bars = Selected Metric | Red Line = Focus (/10)', pL, 15);
+ctx.fillStyle = "#000000";
+ctx.fillText("Blue Bars = Selected Metric | Red Line = Focus (/10)", pL, 15);
 }
 function drawScatter() {
-var cv = document.getElementById('cvScatter');
-var ctx = cv.getContext('2d');
-var m = document.getElementById('metric').value;
+var cv = document.getElementById("cvScatter");
+var ctx = cv.getContext("2d");
+var m = document.getElementById("metric").value;
 var labels = {
-sb: 'Screen Time Before Bed (mins)',
-st: 'Total Screen Time (hrs)',
-sl: 'Hours Slept (hrs)'
+sb: "Screen Time Before Bed (mins)",
+st: "Total Screen Time (hrs)",
+sl: "Hours Slept (hrs)"
 };
 ctx.clearRect(0, 0, cv.width, cv.height);
 if (data.length === 0) {
-ctx.fillStyle = '#555555';
-ctx.fillText('No entries yet. Click "Load Sample Data" or log a day above.', 20, 115);
+ctx.fillStyle = "#555555";
+ctx.fillText("No entries yet. Click Load Sample Data or log a day above.", 20, 115);
 return;
 }
 var pL = 55, pR = 25, pT = 25, pB = 38;
@@ -303,25 +295,25 @@ for (var i = 0; i < xs.length; i++) {
 if (xs[i] > maxX) maxX = xs[i];
 }
 maxX = maxX * 1.1;
-ctx.strokeStyle = '#dddddd';
+ctx.strokeStyle = "#dddddd";
 ctx.lineWidth = 1;
 for (var g = 0; g <= 5; g++) {
 var gy = pT + (h / 5) * g;
 ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + w, gy); ctx.stroke();
-ctx.fillStyle = '#000000';
+ctx.fillStyle = "#000000";
 ctx.fillText((10 - g * 2), pL - 22, gy + 4);
 var gx = pL + (w / 5) * g;
 ctx.beginPath(); ctx.moveTo(gx, pT); ctx.lineTo(gx, pT + h); ctx.stroke();
 ctx.fillText(((maxX / 5) * g).toFixed(1), gx - 10, pT + h + 15);
 }
-ctx.strokeStyle = '#333333';
+ctx.strokeStyle = "#333333";
 ctx.strokeRect(pL, pT, w, h);
-ctx.fillStyle = '#000000';
-ctx.fillText(labels[m] + ' ->', pL + w / 2 - 75, pT + h + 30);
+ctx.fillStyle = "#000000";
+ctx.fillText(labels[m] + " ->", pL + w / 2 - 75, pT + h + 30);
 ctx.save();
 ctx.translate(15, pT + h / 2 + 30);
 ctx.rotate(-Math.PI / 2);
-ctx.fillText('Focus (/10)', 0, 0);
+ctx.fillText("Focus (/10)", 0, 0);
 ctx.restore();
 var reg = calcReg(xs, ys);
 if (reg) {
@@ -337,26 +329,25 @@ var px1 = pL + (x1 / maxX) * w;
 var py1 = pT + h - (y1 / 10) * h;
 var px2 = pL + (x2 / maxX) * w;
 var py2 = pT + h - (y2 / 10) * h;
-ctx.strokeStyle = '#cc0000';
+ctx.strokeStyle = "#cc0000";
 ctx.lineWidth = 2;
 ctx.beginPath();
 ctx.moveTo(px1, py1);
 ctx.lineTo(px2, py2);
 ctx.stroke();
 var r2 = (reg.r * reg.r).toFixed(3);
-var sign = reg.b >= 0 ? '+' : '-';
-ctx.fillStyle = '#cc0000';
-ctx.fillText('Best Fit: y = ' + reg.m.toFixed(3) + 'x ' + sign + ' ' + Math.abs(reg.b).toFixed(2) + '  |  r = ' + reg.r.toFixed(3) + '  |  R² = ' + r2, pL, 15);
+var sign = reg.b >= 0 ? "+" : "-";
+ctx.fillStyle = "#cc0000";
+ctx.fillText("Best Fit: y = " + reg.m.toFixed(3) + "x " + sign + " " + Math.abs(reg.b).toFixed(2) + "  |  r = " + reg.r.toFixed(3) + "  |  R² = " + r2, pL, 15);
 }
 for (var j = 0; j < data.length; j++) {
 var px = pL + (xs[j] / maxX) * w;
 var py = pT + h - (ys[j] / 10) * h;
-ctx.fillStyle = '#1c4587';
+ctx.fillStyle = "#1c4587";
 ctx.beginPath();
 ctx.arc(px, py, 4.5, 0, Math.PI * 2);
 ctx.fill();
 }
 }
 drawAll();
-
 
